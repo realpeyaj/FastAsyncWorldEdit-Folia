@@ -110,7 +110,7 @@ public class HistorySubCommands {
             @Switch(name = 'f', desc = "Restore instead of rollback")
                     boolean restore
     ) throws WorldEditException {
-        if (!Settings.settings().HISTORY.USE_DATABASE) {
+        if (!Settings.settings().history().useDatabase()) {
             player.print(Caption.of("fawe.error.setting.disable", "history.use-database (Import with /history import )"));
             return;
         }
@@ -164,7 +164,7 @@ public class HistorySubCommands {
     @CommandPermissions("fawe.rollback.import")
     @Confirm
     public synchronized void importdb(Actor actor) throws WorldEditException {
-        File folder = MainUtil.getFile(Fawe.platform().getDirectory(), Settings.settings().PATHS.HISTORY);
+        File folder = Fawe.platform().getPath().resolve(Settings.settings().paths().history()).toFile();
         if (folder.exists()) {
             for (File worldFolder : Objects.requireNonNull(folder.listFiles())) {
                 if (worldFolder != null && worldFolder.isDirectory()) {
@@ -382,7 +382,7 @@ public class HistorySubCommands {
             @ArgFlag(name = 'p', desc = "Page to view.", def = "")
                     Integer page
     ) throws WorldEditException {
-        if (!Settings.settings().HISTORY.USE_DATABASE) {
+        if (!Settings.settings().history().useDatabase()) {
             player.print(Caption.of("fawe.error.setting.disable", "history.use-database (Import with //history import )"));
             return;
         }
@@ -414,7 +414,7 @@ public class HistorySubCommands {
             top = top.clampY(world.getMinY(), world.getMaxY());
 
             long minTime = System.currentTimeMillis() - timeDiff;
-            Iterable<Supplier<RollbackOptimizedHistory>> edits = database.getEdits(other, minTime, bot, top, false, false);
+            var edits = database.getEdits(other, minTime, bot, top, false, false);
             history = Lists.newArrayList(edits);
             player.setMeta(pageCommand, new SoftReference<>(history));
             page = 1;
@@ -450,11 +450,7 @@ public class HistorySubCommands {
             SimpleChangeSetSummary summary = edit.summarize(RegionWrapper.GLOBAL(), false);
             if (summary != null) {
                 List<Countable<BlockState>> distr = summary.getBlockDistributionWithData();
-                SelectionCommands.BlockDistributionResult distrPages = new SelectionCommands.BlockDistributionResult(
-                        distr,
-                        true,
-                        pageCommand
-                );
+                var distrPages = new SelectionCommands.BlockDistributionResult(distr, true, pageCommand);
                 pages = new PaginationBox.MergedPaginationBox("Block Distribution", pageCommand, pages, distrPages);
                 player.setMeta(pageCommand, new SoftReference<>(pages));
             }

@@ -16,6 +16,7 @@ import com.sk89q.worldedit.world.block.BlockTypesCache;
 import jdk.incubator.vector.ShortVector;
 import jdk.incubator.vector.VectorMask;
 import jdk.incubator.vector.VectorOperators;
+import jdk.incubator.vector.VectorSpecies;
 import org.apache.logging.log4j.Logger;
 
 import javax.annotation.Nullable;
@@ -34,12 +35,12 @@ public class SimdSupport {
         } catch (ClassNotFoundException ignored) {
         }
         VECTOR_API_PRESENT = vectorApiPresent;
-        if (!VECTOR_API_PRESENT && Settings.settings().EXPERIMENTAL.USE_VECTOR_API) {
+        if (!VECTOR_API_PRESENT && Settings.settings().experimental().useVectorApi()) {
             LOGGER.warn("""
                     FAWE use-vector-api is enabled but --add-modules=jdk.incubator.vector is not set.
                     Vector instructions will not be used.\
                     """);
-        } else if (VECTOR_API_PRESENT && !Settings.settings().EXPERIMENTAL.USE_VECTOR_API) {
+        } else if (VECTOR_API_PRESENT && !Settings.settings().experimental().useVectorApi()) {
             LOGGER.warn("""
                     The server is running with the --add-modules=jdk.incubator.vector option.
                     FAWE can use vector instructions, but it is disabled in the config.
@@ -55,7 +56,7 @@ public class SimdSupport {
     }
 
     public static boolean useVectorApi() {
-        return VECTOR_API_PRESENT && JAVA_25_OR_NEWER && Settings.settings().EXPERIMENTAL.USE_VECTOR_API;
+        return VECTOR_API_PRESENT && JAVA_25_OR_NEWER && Settings.settings().experimental().useVectorApi();
     }
 
     public static @Nullable VectorizedMask vectorizedTargetMask(Mask mask) {
@@ -109,6 +110,18 @@ public class SimdSupport {
         };
     }
 
+    /**
+     * {@return a vector with all lanes set to the given unsigned value}
+     *
+     * @param species the species to use
+     * @param value   the value, e.g. a block state ordinal
+     */
+    static ShortVector broadcast(VectorSpecies<Short> species, char value) {
+        // There is no broadcast(char): a char widens to long, and broadcast(long) rejects values above Short.MAX_VALUE.
+        // The short cast keeps the bit pattern, so reading the lanes back as chars yields the original value.
+        return ShortVector.broadcast(species, (short) value);
+    }
+
     private static final class VectorizedPattern<T extends Filter> extends DelegateFilter<T> implements VectorizedFilter {
 
         private final char ordinal;
@@ -127,7 +140,7 @@ public class SimdSupport {
         public void applyVector(final VectorFacade get, final VectorFacade set, final VectorMask<Short> mask) {
             ShortVector s = set.getOrZero(mask.vectorSpecies());
             // only change the lanes the mask dictates us to change, keep the rest
-            s = s.blend(ShortVector.broadcast(ShortVector.SPECIES_PREFERRED, ordinal), mask);
+            s = s.blend(broadcast(mask.vectorSpecies(), ordinal), mask);
             set.setOrIgnore(s);
         }
 
