@@ -107,7 +107,6 @@ import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
-import org.bukkit.craftbukkit.block.CraftBlockState;
 import org.bukkit.craftbukkit.block.data.CraftBlockData;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
@@ -604,7 +603,7 @@ public final class PaperweightFaweAdapter extends FaweAdapter<net.minecraft.nbt.
                 .getValue(Identifier.tryParse(feature.id()));
 
         FaweBlockStateListPopulator populator = new FaweBlockStateListPopulator(serverLevel);
-        List<CraftBlockState> placed = TaskManager.taskManager().syncAt(() -> {
+        List<org.bukkit.block.BlockState> placed = TaskManager.taskManager().syncAt(() -> {
             preCaptureStatesCommon(serverLevel);
             try {
                 if (!configuredFeature.place(
@@ -615,10 +614,8 @@ public final class PaperweightFaweAdapter extends FaweAdapter<net.minecraft.nbt.
                 )) {
                     return null;
                 }
-                List<CraftBlockState> placedBlocks = new ArrayList<>(populator.getSnapshotBlocks());
-                for (org.bukkit.block.BlockState state : getCapturedBlockStatesCopyCommon(serverLevel)) {
-                    placedBlocks.add((CraftBlockState) state);
-                }
+                List<org.bukkit.block.BlockState> placedBlocks = new ArrayList<>(populator.getSnapshotBlocks());
+                placedBlocks.addAll(getCapturedBlockStatesCopyCommon(serverLevel));
                 return placedBlocks;
             } finally {
                 postCaptureBlockStatesCommon(serverLevel);
@@ -643,7 +640,7 @@ public final class PaperweightFaweAdapter extends FaweAdapter<net.minecraft.nbt.
         TransformerLevelAccessor access = new TransformerLevelAccessor();
         FaweBlockStateListPopulator populator = new FaweBlockStateListPopulator(serverLevel);
         access.setDelegate(populator);
-        List<CraftBlockState> placed = TaskManager.taskManager().syncAt(() -> {
+        List<org.bukkit.block.BlockState> placed = TaskManager.taskManager().syncAt(() -> {
             preCaptureStatesCommon(serverLevel);
             try {
                 var randomState = chunkManager.randomState();
@@ -687,10 +684,8 @@ public final class PaperweightFaweAdapter extends FaweAdapter<net.minecraft.nbt.
                                     serverLevel.getMaxY(), chunkPosx.getMaxBlockZ()
                             ), chunkPosx
                     ));
-                    List<CraftBlockState> placedBlocks = new ArrayList<>(populator.getSnapshotBlocks());
-                    for (org.bukkit.block.BlockState state : getCapturedBlockStatesCopyCommon(serverLevel)) {
-                        placedBlocks.add((CraftBlockState) state);
-                    }
+                    List<org.bukkit.block.BlockState> placedBlocks = new ArrayList<>(populator.getSnapshotBlocks());
+                    placedBlocks.addAll(getCapturedBlockStatesCopyCommon(serverLevel));
                     return placedBlocks;
                 }
             } finally {
@@ -717,7 +712,7 @@ public final class PaperweightFaweAdapter extends FaweAdapter<net.minecraft.nbt.
                 .getValue(Identifier.tryParse(treeType.id()));
 
         FaweBlockStateListPopulator populator = new FaweBlockStateListPopulator(serverLevel);
-        List<CraftBlockState> placed = TaskManager.taskManager().syncAt(() -> {
+        List<org.bukkit.block.BlockState> placed = TaskManager.taskManager().syncAt(() -> {
             preCaptureStatesCommon(serverLevel);
             try {
                 if (!placedFeature.place(
@@ -728,10 +723,8 @@ public final class PaperweightFaweAdapter extends FaweAdapter<net.minecraft.nbt.
                 )) {
                     return null;
                 }
-                List<CraftBlockState> placedBlocks = new ArrayList<>(populator.getSnapshotBlocks());
-                for (org.bukkit.block.BlockState state : getCapturedBlockStatesCopyCommon(serverLevel)) {
-                    placedBlocks.add((CraftBlockState) state);
-                }
+                List<org.bukkit.block.BlockState> placedBlocks = new ArrayList<>(populator.getSnapshotBlocks());
+                placedBlocks.addAll(getCapturedBlockStatesCopyCommon(serverLevel));
                 return placedBlocks;
             } finally {
                 postCaptureBlockStatesCommon(serverLevel);
@@ -744,18 +737,18 @@ public final class PaperweightFaweAdapter extends FaweAdapter<net.minecraft.nbt.
     private boolean placeFeatureIntoSession(
             final EditSession editSession,
             final FaweBlockStateListPopulator populator,
-            final List<CraftBlockState> placed
+            final List<org.bukkit.block.BlockState> placed
     ) {
         if (placed == null || placed.isEmpty()) {
             return false;
         }
 
-        for (CraftBlockState craftBlockState : placed) {
-            if (craftBlockState == null) {
+        for (org.bukkit.block.BlockState state : placed) {
+            if (state == null) {
                 continue;
             }
-            BlockPos pos = craftBlockState.getPosition();
-            editSession.setBlock(pos.getX(), pos.getY(), pos.getZ(), BukkitAdapter.adapt(craftBlockState.getBlockData()));
+            BlockPos pos = new BlockPos(state.getX(), state.getY(), state.getZ());
+            editSession.setBlock(pos.getX(), pos.getY(), pos.getZ(), BukkitAdapter.adapt(state.getBlockData()));
             BlockEntity blockEntity = populator.getBlockEntity(pos);
             if (blockEntity != null) {
                 LinValueOutput output = createOutput();
