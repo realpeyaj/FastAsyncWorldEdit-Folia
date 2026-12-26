@@ -1,30 +1,67 @@
-# FastAsyncWorldEdit — Folia Fork
+<div align="center">
+  <img src="https://raw.githubusercontent.com/realpeyaj/FastAsyncWorldEdit-Folia/test/all-fixes/.idea/icon.svg" alt="FastAsyncWorldEdit" width="72" />
+  <br /><br />
+  <a href="https://github.com/realpeyaj/FastAsyncWorldEdit-Folia"><img src="https://tr7zw.github.io/uikit/social_buttons_icon/Github-Button-64.png" alt="GitHub" width="44" /></a>
+  <br /><br />
+  <p><strong>FastAsyncWorldEdit (Folia Fork)</strong> is a personal fork of <a href="https://github.com/IntellectualSites/FastAsyncWorldEdit">IntellectualSites/FastAsyncWorldEdit</a> for Folia and Folia forks on top of upstream <code>feature/folia-v3</code>.</p>
+</div>
 
-Personal fork of [IntellectualSites/FastAsyncWorldEdit](https://github.com/IntellectualSites/FastAsyncWorldEdit) targeting **Folia 26.1 / 26.2** on top of upstream `feature/folia-v3`.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Upstream PRs</strong><br />
+      Clean topic branches targeting upstream <code>feature/folia-v3</code> for <code>26.1</code> and <code>26.2</code>.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Combined Test Branch</strong><br />
+      All Folia fixes merged with upstream <code>v3</code> on <code>test/all-fixes</code> (up to <code>26.3</code>).
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>CanvasMC Support</strong><br />
+      Folia fork compatibility targeting <code>26.4</code> and <code>26.4.1</code> on <code>feat/canvas-compat</code>.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Region Thread Safety</strong><br />
+      Routes block flushes, chunk finalizers, tile reads, and entity access via <code>RegionScheduler</code>.
+    </td>
+  </tr>
+</table>
 
-This branch (`test/all-fixes`) combines all Folia PRs for testing. Individual upstream PRs are maintained on their own clean topic branches.
+<details>
+<summary><strong>PR Progress</strong></summary>
 
-## PR Progress
+<br />
 
 | PR | Scope | Status |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | [#3680](https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/3680) | Folia scheduler and timer thread safety | Merged |
 | [#3686](https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/3686) | Entity thread safety on Folia | Merged |
-| `fix/folia-adapter-block-ops` | Adapter region-thread block operations (26.1 / 26.2) | Ready |
+| [#3756](https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/3756) | Adapter region-thread block operations (`26.1` - `26.2`) | Open |
 | `fix/folia-regen` | `//regen` on Folia | WIP |
 
-## Building
+</details>
 
-```bash
-./gradlew :worldedit-bukkit:shadowJar
-```
+<details>
+<summary><strong>Building</strong></summary>
 
-The built plugin jar is output to:
+<br />
 
-```
-worldedit-bukkit/build/libs/FastAsyncWorldEdit-Paper-3.0.0-SNAPSHOT.jar
-```
+**Requirements:** Java `25`, Folia or CanvasMC (`26.1` - `26.4.1`).
 
-## Upstream
+1. Run `./gradlew :worldedit-bukkit:shadowJar`.
+2. Copy `worldedit-bukkit/build/libs/FastAsyncWorldEdit-Paper-3.0.0-SNAPSHOT.jar` into your server's `plugins/` folder.
+3. Restart the server.
 
-All credit for FastAsyncWorldEdit goes to [IntellectualSites](https://github.com/IntellectualSites/FastAsyncWorldEdit). This fork exists to test and upstream Folia compatibility into `feature/folia-v3` ([#2682](https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/2682)).
+*All credit for FastAsyncWorldEdit goes to [IntellectualSites](https://github.com/IntellectualSites/FastAsyncWorldEdit).*
+
+</details>
+
+<br />
+
+<p align="center">
+  <a href="https://github.com/IntellectualSites/FastAsyncWorldEdit"><img src="https://img.shields.io/badge/Upstream-FastAsyncWorldEdit-4c8fcc?style=for-the-badge&logo=github&logoColor=white&labelColor=141816" alt="Upstream FastAsyncWorldEdit" /></a>
+  &nbsp;
+  <a href="https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/2682"><img src="https://img.shields.io/badge/Tracking-PR%20%232682-4c8fcc?style=for-the-badge&logo=github&logoColor=white&labelColor=141816" alt="Tracking PR #2682" /></a>
+</p>
