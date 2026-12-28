@@ -298,7 +298,7 @@ public record Settings(
     public void save(Path file) throws IOException {
         String[] values = {
                 "https://github.com/IntellectualSites/FastAsyncWorldEdit/issues",
-                "https://intellectualsites.github.io/fastasyncworldedit-documentation/"
+                "https://intellectualsites.gitbook.io/fastasyncworldedit/"
         };
         List<NodeTuple> entries = new ArrayList<>();
         for (int i = 0; i < INFORMATION.size(); i++) {
