@@ -17,6 +17,9 @@ import com.fastasyncworldedit.core.util.MathMan;
 import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.jnbt.NBTInputStream;
 import com.sk89q.jnbt.NBTOutputStream;
+import com.sk89q.worldedit.WorldEdit;
+import com.sk89q.worldedit.extension.platform.Capability;
+import com.sk89q.worldedit.extension.platform.NoCapablePlatformException;
 import com.sk89q.worldedit.extent.inventory.BlockBag;
 import com.sk89q.worldedit.history.change.Change;
 import com.sk89q.worldedit.regions.Region;
@@ -365,8 +368,7 @@ public abstract class FaweStreamChangeSet extends AbstractChangeSet {
             FaweOutputStream os = getBiomeOS();
             if (!biomeHeaderWritten) {
                 biomeHeaderWritten = true;
-                os.writeInt(BIOME_STREAM_MAGIC);
-                os.writeByte(BIOME_STREAM_VERSION);
+                writeBiomeHeader(os);
             }
             os.writeInt(bx);
             os.writeInt(bz);
@@ -375,6 +377,22 @@ public abstract class FaweStreamChangeSet extends AbstractChangeSet {
             os.writeVarInt(to.getInternalId());
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private static void writeBiomeHeader(FaweOutputStream os) throws IOException {
+        os.writeInt(BIOME_STREAM_MAGIC);
+        os.writeByte(BIOME_STREAM_VERSION);
+        os.writeInt(currentDataVersion());
+    }
+
+    private static int currentDataVersion() {
+        try {
+            return WorldEdit.getInstance().getPlatformManager()
+                    .queryCapability(Capability.WORLD_EDITING)
+                    .getDataVersion();
+        } catch (NoCapablePlatformException ignored) {
+            return -1;
         }
     }
 
@@ -952,6 +970,8 @@ public abstract class FaweStreamChangeSet extends AbstractChangeSet {
                                     String.format("Version %s biome history not supported!", biomeVersion)
                             );
                         }
+                        // Stored for future version-specific handling / DFU
+                        is.readInt();
                         perBlockFormat = true;
                         x = is.readInt();
                         z = is.readInt();
