@@ -14,13 +14,13 @@
     </td>
     <td width="50%" valign="top">
       <strong>Combined Test Branch</strong><br />
-      All Folia fixes merged with upstream <code>v3</code> on <code>test/all-fixes</code> (up to <code>26.3</code>).
+      All Folia fixes merged with upstream <code>v3</code> and <code>main</code> on <code>test/all-fixes</code> (<code>26.1</code> - <code>26.4.1</code>).
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <strong>CanvasMC Support</strong><br />
-      Folia fork compatibility targeting <code>26.4</code> and <code>26.4.1</code> on <code>feat/canvas-compat</code>.
+      Folia and CanvasMC fork compatibility for <code>26.1</code> - <code>26.4.1</code> included on <code>test/all-fixes</code>.
     </td>
     <td width="50%" valign="top">
       <strong>Region Thread Safety</strong><br />
@@ -39,7 +39,8 @@
 | [#3680](https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/3680) | Folia scheduler and timer thread safety | Merged |
 | [#3686](https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/3686) | Entity thread safety on Folia | Merged |
 | [#3756](https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/3756) | Adapter region-thread block operations (`26.1` - `26.2`) | Open |
-| `fix/folia-regen` | `//regen` on Folia | WIP |
+| [#3777](https://github.com/IntellectualSites/FastAsyncWorldEdit/pull/3777) | Per-block biome editing and undo (`26.4+`) | Merged |
+| `fix/folia-regen` | `//regen` on Folia | Waiting on #3756 |
 
 </details>
 
